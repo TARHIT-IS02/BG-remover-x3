@@ -87,6 +87,8 @@ object OnnxSessionFactory {
         return OrtSession.SessionOptions().use { options ->
             options.setIntraOpNumThreads(numThreads)
             options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
+            options.setMemoryPatternOptimization(false)
+            options.setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL)
             env.createSession(modelFile.absolutePath, options)
         }
     }

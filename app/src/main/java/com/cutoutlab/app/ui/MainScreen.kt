@@ -436,7 +436,10 @@ fun MainScreen(viewModel: MainViewModel) {
                         }
 
                         if (state.isBusy) {
-                            ArtboardLoadingOverlay(state = state)
+                            ArtboardLoadingOverlay(
+                                state = state,
+                                onCancel = { viewModel.cancelActiveJob() }
+                            )
                         }
                     }
                 }
@@ -1111,7 +1114,10 @@ private fun EditorTabBar(
 }
 
 @Composable
-private fun ArtboardLoadingOverlay(state: MainUiState) {
+private fun ArtboardLoadingOverlay(
+    state: MainUiState,
+    onCancel: () -> Unit
+) {
     var elapsedMs by remember(state.processingStartedMs) { mutableLongStateOf(0L) }
     LaunchedEffect(state.processingStartedMs, state.isBusy) {
         while (state.isBusy) {
@@ -1158,6 +1164,13 @@ private fun ArtboardLoadingOverlay(state: MainUiState) {
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.78f)
             )
+            TextButton(onClick = onCancel) {
+                Text(
+                    text = "Cancel",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

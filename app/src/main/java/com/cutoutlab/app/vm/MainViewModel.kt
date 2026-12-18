@@ -135,7 +135,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun pushUndo() {
         val snap = captureCurrentSnapshot() ?: return
         undoStack.addLast(snap)
-        while (undoStack.size > 12) {
+        while (undoStack.size > 4) {
             undoStack.removeFirst()
         }
         redoStack.clear()
@@ -231,6 +231,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissSavedBanner() {
         _uiState.update { it.copy(lastSavedPath = null) }
+    }
+
+    fun cancelActiveJob() {
+        activeJob?.cancel()
+        activeJob = null
+        _uiState.update {
+            it.copy(
+                isBusy = false,
+                statusText = null,
+                infoMessage = "Cancelled"
+            )
+        }
+    }
+
+    fun releaseMemory() {
+        engine.close()
+        undoStack.clear()
+        redoStack.clear()
+        updateHistoryFlags()
     }
 
     fun selectImage(uri: Uri) {
@@ -541,7 +560,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     isMasking = false,
                     statusText = "Running BiRefNet Lite",
                     processingStartedMs = SystemClock.elapsedRealtime(),
-                    estimatedTotalMs = 8500L,
+                    estimatedTotalMs = 25000L,
                     errorMessage = null,
                     infoMessage = null,
                     lastSavedPath = null,
@@ -690,7 +709,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     infoMessage = null,
                     lastSavedPath = null,
                     processingStartedMs = SystemClock.elapsedRealtime(),
-                    estimatedTotalMs = 8500L + (count - 1) * 450L,
+                    estimatedTotalMs = 25000L + (count - 1) * 450L,
                     statusText = "Generating $count BiRefNet variant${if (count > 1) "s" else ""}"
                 )
             }
